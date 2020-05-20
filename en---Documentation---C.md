@@ -372,3 +372,103 @@ bool success = aergo_contract_events_subscribe(
 
 You can check and compile the [full example](https://github.com/aergoio/libaergo/blob/master/examples/contract_events/contract_events.c)
 
+
+------
+
+# Transfer
+
+Accounts can hold tokens and they can be transferred to other accounts.
+
+libaergo supports 4 different formats for the amount when transferring tokens.
+
+And there are synchronous and asynchronous versions for these functions.
+
+
+## Amount as Double
+
+```C
+bool aergo_transfer(aergo *instance,
+  transaction_receipt *receipt,
+  aergo_account *from_account,
+  const char *to_account,
+  double value);
+
+bool aergo_transfer_async(aergo *instance,
+  transaction_receipt_cb cb,
+  void *arg,
+  aergo_account *from_account,
+  const char *to_account,
+  double value);
+```
+
+
+## Amount as integer and decimal parts
+
+Note: decimal part with 18 digits!
+
+Example: in `3.5` the integer part is `3` and the decimal part is `500000000000000000`
+
+```C
+bool aergo_transfer_int(aergo *instance,
+  transaction_receipt *receipt,
+  aergo_account *from_account,
+  const char *to_account,
+  uint64_t integer,
+  uint64_t decimal);
+
+bool aergo_transfer_int_async(aergo *instance,
+  transaction_receipt_cb cb,
+  void *arg,
+  aergo_account *from_account,
+  const char *to_account,
+  uint64_t integer,
+  uint64_t decimal);
+```
+
+
+## Amount as String
+
+It must be null terminated. The unit is `aergo`
+
+Example: `"130.25"`
+
+```C
+bool aergo_transfer_str(aergo *instance,
+  transaction_receipt *receipt,
+  aergo_account *from_account,
+  const char *to_account,
+  const char *value);
+
+bool aergo_transfer_str_async(aergo *instance,
+  transaction_receipt_cb cb,
+  void *arg,
+  aergo_account *from_account,
+  const char *to_account,
+  const char *value);
+```
+
+
+## Amount as big-endian variable size integer
+
+This is the format exported from bignumber/biginteger implementations
+
+```C
+bool aergo_transfer_bignum(aergo *instance,
+  transaction_receipt *receipt,
+  aergo_account *from_account,
+  const char *to_account,
+  const unsigned char *amount,
+  int len);
+
+bool aergo_transfer_bignum_async(aergo *instance,
+  transaction_receipt_cb cb,
+  void *arg,
+  aergo_account *from_account,
+  const char *to_account,
+  const unsigned char *amount,
+  int len);
+```
+
+
+You can check and compile the [transfer example](https://github.com/aergoio/libaergo/blob/master/examples/transfer/transfer.c)
+as well as the [asynchronous transfer example](https://github.com/aergoio/libaergo/blob/master/examples/transfer_async/transfer_async.c)
