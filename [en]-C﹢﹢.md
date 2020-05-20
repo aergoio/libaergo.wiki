@@ -316,7 +316,7 @@ serialize the arguments into a JSON array and use this functions instead:
 ```C
 char result[4096];
 
-bool success = aergo_query_smart_contract_json(instance,
+bool success = aergo->query_smart_contract_json(
   result, sizeof result,
   "...",                 // contract_address
   "my_function",         // function
