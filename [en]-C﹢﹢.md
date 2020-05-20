@@ -2,21 +2,25 @@
 
 To be able to communicate with the Aergo blockchain we need to specify the host address and the TCP port.
 
-We create an instance using the `aergo_connect` function.
+We create an object using the `Aergo` class.
 
 Example:
 
 ```C
-aergo *instance;
+// connect to the blockchain
+Aergo* aergo = new Aergo("testnet-api.aergo.io", 7845);
 
-/* connect to the blockchain */
-instance = aergo_connect("testnet-api.aergo.io", 7845);
-
-/* use the instance object on function calls */
+// use the instance object on function calls
 ...
 
-/* release the object when no longer needed */
-aergo_free(instance);
+// release the object when no longer needed
+delete aergo;
+```
+
+We can also allocate it on stack:
+
+```C
+Aergo aergo("testnet-api.aergo.io", 7845);
 ```
 
 
@@ -26,11 +30,11 @@ Error messages are informed through a callback function, if one is defined.
 
 ```C
 void on_error(void *arg, const char *error_msg) {
-  printf("libaergo error: %s\n", error_msg);
+  std::cout << "libaergo error: " << error_msg << "\n";
 }
 
   ...
-  aergo_set_error_handler(instance, on_error, NULL);
+  aergo->set_error_handler(on_error, NULL);
   ...
 ```
 
@@ -48,7 +52,7 @@ As there is no global cross-platform message loop, libaergo has a function to be
 called to check for incoming results and notifications:
 
 ```C
-int aergo_process_requests(aergo *instance, int timeout);
+int process_requests(int timeout);
 ```
 
 If your application uses a message loop, put a call to this function on a timer
@@ -56,7 +60,7 @@ and use the `timeout` argument `0`
 
 ```C
 void on_timer() {
-  aergo_process_requests(instance, 0);
+  aergo->process_requests(0);
 }
 ```
 
@@ -112,7 +116,7 @@ As not any random 32 bytes are valid private keys, we must verify if the generat
 ```C
   do {
     fill_random(account.privkey, 32);
-  } while (aergo_check_privkey(instance, &account) == false);
+  } while (aergo->check_privkey(&account) == false);
 ```
 
 
@@ -122,12 +126,12 @@ After loading the private key into the account structure we can fill the remaini
 information about the state of the account to the blockchain.
 
 ```C
-  bool success = aergo_get_account_state(instance, &account);
+  bool success = aergo->get_account_state(&account);
 ```
 
 Now you can check the account address, the balance, the nonce and the account's state root.
 
-You can check and compile the [blockchain account info example](https://github.com/aergoio/libaergo/blob/master/examples/account_info/account_info.c)
+You can check and compile the [blockchain account info example](https://github.com/aergoio/libaergo/blob/master/examples/account_info/account_info.cpp)
 
 For details about the history of transactions for a specific account please access the [aergoscan](http://aergoscan.io)
 
@@ -170,11 +174,11 @@ void on_transaction_receipt(void *arg, transaction_receipt *receipt) {
 Your application can request transaction receipts using these functions:
 
 ```C
-bool aergo_get_receipt(aergo *instance,
+bool get_receipt(
   const char *txn_hash,
   struct transaction_receipt *receipt);
 
-bool aergo_get_receipt_async(aergo *instance,
+bool get_receipt_async(
   const char *txn_hash,
   transaction_receipt_cb cb,
   void *arg);
@@ -212,29 +216,22 @@ They are used when your application will send data to be processed by and stored
 The application needs to specify the contract address and the smart contract function name. The
 arguments to the function call are optional.
 
-The arguments can be passed using a variadic function call specifying the type of each argument.
-
-* `s` - string
-* `i` - integer
-* `l` - long
-* `d` - double
-* `b` - binary data (expects 2 arguments: pointer and size)
+The arguments can be passed using a variadic function call.
 
 Here is an example of a synchronous call using this method:
 
 ```C
 transaction_receipt receipt;
 
-bool success = aergo_call_smart_contract(instance,
+bool success = aergo->call_smart_contract(
   &receipt,
   &account,
-  "...",          /* contract_address */
-  "my_function",  /* function */
-  "isdb",         /* arguments types */
-  123, "testing", 2.5, pic_ptr, pic_len);
+  "...",                 // contract_address
+  "my_function",         // function
+  123, "testing", 2.5);  // arguments
 ```
 
-You can check and compile the [smart contract call example](https://github.com/aergoio/libaergo/blob/master/examples/contract_call/contract_call.c)
+You can check and compile the [smart contract call example](https://github.com/aergoio/libaergo/blob/master/examples/contract_call/contract_call.cpp)
 
 And here is the asynchronous version of this call:
 
@@ -243,19 +240,18 @@ void on_transaction_receipt(void *arg, transaction_receipt *receipt) {
   ...
 }
 
-bool success = aergo_call_smart_contract_async(instance,
+bool success = aergo->call_smart_contract_async(
   on_transaction_receipt, NULL,
   &account,
-  "...",          /* contract_address */
-  "my_function",  /* function */
-  "isdb",         /* arguments types */
-  123, "testing", 2.5, pic_ptr, pic_len);
+  "...",                 // contract_address
+  "my_function",         // function
+  123, "testing", 2.5);  // arguments
 ```
 
-Don't forget to call the `aergo_process_requests()` function on a timer or a loop
+Don't forget to call the `process_requests()` function on a timer or a loop
 to process the incoming result.
 
-You can check and compile the [smart contract asynchronous call example](https://github.com/aergoio/libaergo/blob/master/examples/contract_call_async/contract_call_async.c)
+You can check and compile the [smart contract asynchronous call example](https://github.com/aergoio/libaergo/blob/master/examples/contract_call_async/contract_call_async.cpp)
 
 If the arguments must be joined before the function call then you can
 serialize the arguments into a JSON array and use this functions instead:
@@ -263,12 +259,12 @@ serialize the arguments into a JSON array and use this functions instead:
 ```C
 transaction_receipt receipt;
 
-bool success = aergo_call_smart_contract_json(instance,
+bool success = aergo->call_smart_contract_json(
   &receipt,
   &account,
-  "...",          /* contract_address */
-  "my_function",  /* function */
-  json_array);    /* arguments */
+  "...",                 // contract_address
+  "my_function",         // function
+  json_array);           // arguments
 ```
 
 There is also the asynchronous version of this function.
@@ -286,36 +282,33 @@ Here is an example of a synchronous query:
 ```C
 char result[4096];
 
-bool success = aergo_query_smart_contract(instance,
+bool success = aergo->query_smart_contract(
   result, sizeof result,
-  "...",          /* contract_address */
-  "my_function",  /* function */
-  "isdb",         /* arguments types */
-  123, "testing", 2.5, data_ptr, data_len);
+  "...",                 // contract_address
+  "my_function",         // function
+  123, "testing", 2.5);  // arguments
 ```
 
-You can check and compile the [smart contract query example](https://github.com/aergoio/libaergo/blob/master/examples/contract_query/contract_query.c)
+You can check and compile the [smart contract query example](https://github.com/aergoio/libaergo/blob/master/examples/contract_query/contract_query.cpp)
 
 And here is the asynchronous version of this call:
 
-```C
+```cpp
 void on_smart_contract_query_result)(void *arg, char *result, int len){
   ...
 }
 
-bool aergo_query_smart_contract_async(aergo *instance,
-  query_smart_contract_cb cb,
-  void *arg,
-  const char *contract_address,
-  const char *function,
-  const char *types,
-  ...);
+bool aergo->query_smart_contract_async(
+  on_smart_contract_query_result, NULL,
+  "...",                 // contract_address
+  "my_function",         // function
+  123, "testing", 2.5);  // arguments
 ```
 
-Don't forget to call the `aergo_process_requests()` function on a timer or a loop
+Don't forget to call the `process_requests()` function on a timer or a loop
 to process the incoming result.
 
-You can check and compile the [smart contract asynchronous query example](https://github.com/aergoio/libaergo/blob/master/examples/contract_query_async/contract_query_async.c)
+You can check and compile the [smart contract asynchronous query example](https://github.com/aergoio/libaergo/blob/master/examples/contract_query_async/contract_query_async.cpp)
 
 If the arguments must be joined before the function call then you can
 serialize the arguments into a JSON array and use this functions instead:
@@ -325,9 +318,9 @@ char result[4096];
 
 bool success = aergo_query_smart_contract_json(instance,
   result, sizeof result,
-  "...",          /* contract_address */
-  "my_function",  /* function */
-  json_array);    /* arguments */
+  "...",                 // contract_address
+  "my_function",         // function
+  json_array);           // arguments
 ```
 
 There is also the asynchronous version of this function.
@@ -362,18 +355,17 @@ void on_smart_contract_event(void *arg, contract_event *event){
   ...
 }
 
-bool success = aergo_contract_events_subscribe(
-  instance,
-  "...",   /* contract_address */
-  "",      /* event_name - let empty to receive all events */
+bool success = aergo->contract_events_subscribe(
+  "...",   // contract_address
+  "",      // event_name - let empty to receive all events
   on_smart_contract_event,
-  NULL);   /* context pointer passed to the callback function */
+  NULL);   // context pointer passed to the callback function
 ```
 
-Don't forget to call the `aergo_process_requests()` function on a timer or a loop
+Don't forget to call the `process_requests()` function on a timer or a loop
 to process the incoming result.
 
-You can check and compile the [full example](https://github.com/aergoio/libaergo/blob/master/examples/contract_events/contract_events.c)
+You can check and compile the [full example](https://github.com/aergoio/libaergo/blob/master/examples/contract_events/contract_events.cpp)
 
 
 ------
@@ -390,13 +382,13 @@ And there are synchronous and asynchronous versions for these functions.
 ## Amount as Double
 
 ```C
-bool aergo_transfer(aergo *instance,
+bool transfer(
   transaction_receipt *receipt,
   aergo_account *from_account,
   const char *to_account,
   double value);
 
-bool aergo_transfer_async(aergo *instance,
+bool transfer_async(
   transaction_receipt_cb cb,
   void *arg,
   aergo_account *from_account,
@@ -412,14 +404,14 @@ Note: decimal part with 18 digits!
 Example: in `3.5` the integer part is `3` and the decimal part is `500000000000000000`
 
 ```C
-bool aergo_transfer_int(aergo *instance,
+bool transfer(
   transaction_receipt *receipt,
   aergo_account *from_account,
   const char *to_account,
   uint64_t integer,
   uint64_t decimal);
 
-bool aergo_transfer_int_async(aergo *instance,
+bool transfer_async(
   transaction_receipt_cb cb,
   void *arg,
   aergo_account *from_account,
@@ -436,13 +428,13 @@ It must be null terminated. The unit is `aergo`
 Example: `"130.25"`
 
 ```C
-bool aergo_transfer_str(aergo *instance,
+bool transfer(
   transaction_receipt *receipt,
   aergo_account *from_account,
   const char *to_account,
   const char *value);
 
-bool aergo_transfer_str_async(aergo *instance,
+bool transfer_async(
   transaction_receipt_cb cb,
   void *arg,
   aergo_account *from_account,
@@ -456,14 +448,14 @@ bool aergo_transfer_str_async(aergo *instance,
 This is the format exported from bignumber/biginteger implementations
 
 ```C
-bool aergo_transfer_bignum(aergo *instance,
+bool transfer(
   transaction_receipt *receipt,
   aergo_account *from_account,
   const char *to_account,
   const unsigned char *amount,
   int len);
 
-bool aergo_transfer_bignum_async(aergo *instance,
+bool transfer_async(
   transaction_receipt_cb cb,
   void *arg,
   aergo_account *from_account,
@@ -473,5 +465,5 @@ bool aergo_transfer_bignum_async(aergo *instance,
 ```
 
 
-You can check and compile the [transfer example](https://github.com/aergoio/libaergo/blob/master/examples/transfer/transfer.c)
-as well as the [asynchronous transfer example](https://github.com/aergoio/libaergo/blob/master/examples/transfer_async/transfer_async.c)
+You can check and compile the [transfer example](https://github.com/aergoio/libaergo/blob/master/examples/transfer/transfer.cpp)
+as well as the [asynchronous transfer example](https://github.com/aergoio/libaergo/blob/master/examples/transfer_async/transfer_async.cpp)
