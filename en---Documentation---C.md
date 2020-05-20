@@ -252,7 +252,7 @@ bool success = aergo_call_smart_contract_async(instance,
   123, "testing", 2.5, pic_ptr, pic_len);
 ```
 
-Don't forget to call the `aergo_process_requests` function or a timer or a loop
+Don't forget to call the `aergo_process_requests()` function on a timer or a loop
 to process the incoming result.
 
 You can check and compile the [smart contract asynchronous call example](https://github.com/aergoio/libaergo/blob/master/examples/contract_call_async/contract_call_async.c)
@@ -312,7 +312,7 @@ bool aergo_query_smart_contract_async(aergo *instance,
   ...);
 ```
 
-Don't forget to call the `aergo_process_requests` function or a timer or a loop
+Don't forget to call the `aergo_process_requests()` function on a timer or a loop
 to process the incoming result.
 
 You can check and compile the [smart contract asynchronous query example](https://github.com/aergoio/libaergo/blob/master/examples/contract_query_async/contract_query_async.c)
@@ -369,6 +369,9 @@ bool success = aergo_contract_events_subscribe(
   on_smart_contract_event,
   NULL);   /* context pointer passed to the callback function */
 ```
+
+Don't forget to call the `aergo_process_requests()` function on a timer or a loop
+to process the incoming result.
 
 You can check and compile the [full example](https://github.com/aergoio/libaergo/blob/master/examples/contract_events/contract_events.c)
 
