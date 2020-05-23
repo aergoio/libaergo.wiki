@@ -299,7 +299,7 @@ You can check and compile the [smart contract query example](https://github.com/
 And here is the asynchronous version of this call:
 
 ```C
-void on_smart_contract_query_result)(void *arg, char *result, int len){
+void on_smart_contract_query_result(void *arg, bool success, char *result){
   ...
 }
 
