@@ -140,6 +140,8 @@ For details about the history of transactions for a specific account please acce
 
 # Transaction Receipts
 
+Transactions are used for value transfers and smart contract execution (call).
+
 A receipt is generated when a transaction is processed by the the blockchain network.
 
 Your application will receive the receipt with this format:
@@ -147,8 +149,8 @@ Your application will receive the receipt with this format:
 ```C
 struct transaction_receipt {
   char contractAddress[56];
-  char status[256];
-  char ret[256];
+  char status[16];
+  char ret[2048];
   uint64_t blockNo;
   char blockHash[32];
   int32_t txIndex;
@@ -159,7 +161,17 @@ struct transaction_receipt {
 };
 ```
 
-On synchronous calls the receipt is returned on the successful function call.
+The `status` can be:
+
+* `SUCCESS`
+
+    For smart contract calls the result is available in the `ret` field
+
+* `ERROR`
+
+    Failed transfer or smart contract execution. The error message can be found in the `ret` field
+
+On synchronous calls the receipt is returned as a function parameter.
 
 On asynchronous calls the receipt is returned on the registered callback function.
 
