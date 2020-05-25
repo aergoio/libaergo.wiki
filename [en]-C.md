@@ -143,8 +143,8 @@ Your application will receive the receipt with this format:
 ```C
 struct transaction_receipt {
   char contractAddress[56];
-  char status[256];
-  char ret[256];
+  char status[16];
+  char ret[2048];
   uint64_t blockNo;
   char blockHash[32];
   int32_t txIndex;
