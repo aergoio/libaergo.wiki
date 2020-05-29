@@ -24,21 +24,6 @@ Aergo aergo("testnet-api.aergo.io", 7845);
 ```
 
 
-## Errors
-
-Error messages are informed through a callback function, if one is defined.
-
-```C
-void on_error(void *arg, const char *error_msg) {
-  std::cout << "libaergo error: " << error_msg << "\n";
-}
-
-  ...
-  aergo->set_error_handler(on_error, NULL);
-  ...
-```
-
-
 ## Asynchronous Calls
 
 Blockchains have many advantages but they are slower than traditional databases.
@@ -134,6 +119,8 @@ Now you can check the account address, the balance, the nonce and the account's 
 You can check and compile the [blockchain account info example](https://github.com/aergoio/libaergo/blob/master/examples/account_info/account_info.cpp)
 
 For details about the history of transactions for a specific account please access the [aergoscan](http://aergoscan.io)
+
+To add balance to a specific account on the testnet please access the [faucet](http://faucet.aergoscan.io)
 
 
 ------
