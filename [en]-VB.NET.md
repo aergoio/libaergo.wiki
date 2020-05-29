@@ -108,7 +108,7 @@ You can check and run the [blockchain account info example](https://github.com/a
 
 For details about the history of transactions for a specific account please access the [aergoscan](http://aergoscan.io)
 
-And to add balance to a specific account on the testnet please access the [faucet](http://faucet.aergoscan.io)
+To add balance to a specific account on the testnet please access the [faucet](http://faucet.aergoscan.io)
 
 
 ------
