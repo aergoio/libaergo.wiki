@@ -20,21 +20,6 @@ aergo_free(instance);
 ```
 
 
-## Errors
-
-Error messages are informed through a callback function, if one is defined.
-
-```C
-void on_error(void *arg, const char *error_msg) {
-  printf("libaergo error: %s\n", error_msg);
-}
-
-  ...
-  aergo_set_error_handler(instance, on_error, NULL);
-  ...
-```
-
-
 ## Asynchronous Calls
 
 Blockchains have many advantages but they are slower than traditional databases.
@@ -130,6 +115,8 @@ Now you can check the account address, the balance, the nonce and the account's 
 You can check and compile the [blockchain account info example](https://github.com/aergoio/libaergo/blob/master/examples/account_info/account_info.c)
 
 For details about the history of transactions for a specific account please access the [aergoscan](http://aergoscan.io)
+
+And to add balance to a specific account on the testnet please access the [faucet](http://faucet.aergoscan.io)
 
 
 ------
