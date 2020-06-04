@@ -57,7 +57,7 @@ and it is generated from the public key.
 
 The account objects are allocated by your application. This is the structure:
 
-```C
+```cs
 public struct AergoAccount {
     public byte[] privkey;
     public byte[] pubkey;
@@ -86,7 +86,7 @@ On Windows you can use `RtlGenRandom`
 
 As not any random 32 bytes are valid private keys, we must verify if the generated random bytes are valid:
 
-```C
+```cs
   do {
       RandomFill(account.privkey, 32);
   } while (aergo.CheckPrivateKey(account) == false);
@@ -98,7 +98,7 @@ As not any random 32 bytes are valid private keys, we must verify if the generat
 After loading the private key into the account structure we can fill the remaining fields by requesting
 information about the state of the account to the blockchain.
 
-```C
+```cs
   bool success = aergo.GetAccountInfo(ref account);
 ```
 
@@ -146,9 +146,9 @@ The received `status` can be:
 
     Failed transfer or smart contract execution. The error message can be found in the `ret` field
 
-On synchronous calls the receipt is returned as a function parameter.
+On synchronous calls the receipt is returned as the function return value.
 
-On asynchronous calls the receipt is returned on the registered callback function.
+On asynchronous calls the receipt is available on the callback function.
 
 The callback functions used to receive the transaction receipt have this format:
 
