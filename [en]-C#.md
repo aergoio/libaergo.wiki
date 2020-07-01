@@ -59,20 +59,41 @@ The account objects are allocated by your application. This is the structure:
 
 ```cs
 public struct AergoAccount {
+    public bool   use_ledger;
+    public UInt32 index;
     public byte[] privkey;
     public byte[] pubkey;
     public string address;
     public UInt64 nonce;
     public double balance;
     public byte[] state_root;
-    public bool is_updated;
+    public bool   is_updated;
 };
 ```
 
 
+## Using Ledger Nano
+
+If the account is stored on a Ledger Nano device you can access it by setting this element:
+
+```C
+  account.use_ledger = true;
+```
+
+It is also possible to select the Aergo account index on the device:
+
+```C
+  account.index = <number>;
+```
+
+The default account index is zero.
+
+
 ## Private key
 
-The private/secret key is a random 32 byte byte array. It is the first element on the account structure.
+When not using a hardware wallet it is required to inform the account private key.
+
+The private/secret key is a random 32 byte byte array.
 
 Your application is responsible for generating a true random private key, storing it into persistent storage and loading it into the account object.
 
