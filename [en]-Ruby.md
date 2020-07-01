@@ -56,7 +56,9 @@ The account objects are allocated by your application. This is the class:
 
 ```rb
   class Account < FFI::Struct
-    layout :privkey, [:uint8, 32],
+    layout :use_ledger, :bool,
+           :index, :int32,
+           :privkey, [:uint8, 32],
            :pubkey,  [:uint8, 33],
            :address, [:uint8, 64],
            :nonce,   :uint64,
@@ -67,9 +69,28 @@ The account objects are allocated by your application. This is the class:
 ```
 
 
+## Using Ledger Nano
+
+If the account is stored on a Ledger Nano device you can access it by setting this element:
+
+```rb
+  account[:use_ledger] = true
+```
+
+It is also possible to select the Aergo account index on the device:
+
+```rb
+  account[:index] = <number>
+```
+
+The default account index is zero.
+
+
 ## Private key
 
-The private/secret key is a random 32 byte byte array. It is the first element on the account structure.
+When not using a hardware wallet it is required to inform the account private key.
+
+The private/secret key is a random 32 byte byte array.
 
 Your application is responsible for generating a true random private key, storing it into persistent storage and loading it into the account object.
 
@@ -96,7 +117,7 @@ After loading the private key into the account structure we can fill the remaini
 information about the state of the account to the blockchain.
 
 ```rb
-  success = aergo.get_account_state(account)
+  ret = aergo.get_account_state(account)
 ```
 
 Now you can check the account address, the balance, the nonce and the account's state root.
