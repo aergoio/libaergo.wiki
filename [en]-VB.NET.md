@@ -59,6 +59,8 @@ The account objects are allocated by your application. This is the structure:
 
 ```vb.net
 Structure AergoAccount
+    use_ledger As Boolen
+    index As UInt32
     privkey() As Byte
     pubkey() As Byte
     address As String
@@ -70,9 +72,28 @@ End Structure
 ```
 
 
+## Using Ledger Nano
+
+If the account is stored on a Ledger Nano device you can access it by setting this element:
+
+```vb.net
+  account.use_ledger = True
+```
+
+It is also possible to select the Aergo account index on the device:
+
+```vb.net
+  account.index = <number>
+```
+
+The default account index is zero.
+
+
 ## Private key
 
-The private/secret key is a random 32 byte byte array. It is the first element on the account structure.
+When not using a hardware wallet it is required to inform the account private key.
+
+The private/secret key is a random 32 byte byte array.
 
 Your application is responsible for generating a true random private key, storing it into persistent storage and loading it into the account object.
 
