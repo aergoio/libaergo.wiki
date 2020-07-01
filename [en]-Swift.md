@@ -56,6 +56,8 @@ The account objects are allocated by your application. This is the class:
 
 ```swift
 class AergoAccount {
+  var use_ledger: Bool
+  var index: UInt32
   var privkey: [UInt8]
   var pubkey: [UInt8]
   var address: String
@@ -67,9 +69,28 @@ class AergoAccount {
 ```
 
 
+## Using Ledger Nano
+
+If the account is stored on a Ledger Nano device you can access it by setting this element:
+
+```swift
+  account.use_ledger = true
+```
+
+It is also possible to select the Aergo account index on the device:
+
+```swift
+  account.index = <number>
+```
+
+The default account index is zero.
+
+
 ## Private key
 
-The private/secret key is a random 32 byte byte array. It is the first element on the account structure.
+When not using a hardware wallet it is required to inform the account private key.
+
+The private/secret key is a random 32 byte byte array.
 
 Your application is responsible for generating a true random private key, storing it into persistent storage and loading it into the account object.
 
