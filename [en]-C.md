@@ -65,6 +65,8 @@ The account objects are allocated by your application. This is the structure:
 
 ```C
 struct aergo_account {
+  bool use_ledger;
+  int  index;
   unsigned char privkey[32];
   unsigned char pubkey[33];
   char address[64];
@@ -78,9 +80,28 @@ struct aergo_account {
 Make sure that the memory is zeroed after allocating the object.
 
 
+## Using Ledger Nano
+
+If the account is stored on a Ledger Nano device you can access it by setting this element:
+
+```C
+  account.use_ledger = true;
+```
+
+It is also possible to select the Aergo account index on the device:
+
+```C
+  account.index = <number>;
+```
+
+The default account index is zero.
+
+
 ## Private key
 
-The private/secret key is a random 32 byte byte array. It is the first element on the account structure.
+When not using a hardware wallet it is required to inform the account private key.
+
+The private/secret key is a random 32 byte byte array.
 
 Your application is responsible for generating a true random private key, storing it into persistent storage and loading it into the account object.
 
@@ -107,7 +128,7 @@ After loading the private key into the account structure we can fill the remaini
 information about the state of the account to the blockchain.
 
 ```C
-  bool success = aergo_get_account_state(instance, &account);
+  bool success = aergo_get_account_state(instance, &account, error);
 ```
 
 Now you can check the account address, the balance, the nonce and the account's state root.
